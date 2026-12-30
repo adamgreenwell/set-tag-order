@@ -4,7 +4,7 @@ Set Tag Order lets editors choose the order post tags appear in, instead of acce
 
 ## Current Release
 
-Stable tag: **1.2.1**
+Stable tag: **1.3.0**
 
 ## Documentation
 

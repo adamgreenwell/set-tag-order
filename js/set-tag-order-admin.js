@@ -105,17 +105,35 @@ jQuery(document).ready(function ($) {
         moveTag($(this), $(this).data('direction'));
     });
 
-    $('.settagord-sort-alpha').on('click', function (event) {
+    var sortButton = $('.settagord-sort-alpha');
+    var sortLabel = sortButton.text().trim();
+    var previousItems = null;
+
+    sortButton.on('click', function (event) {
         event.preventDefault();
 
-        var items = sortableList.children('li').get();
+        if (previousItems) {
+            sortableList.append(previousItems);
+            updateTagOrder();
+            announce(i18n.sortUndone);
+            return;
+        }
+
+        var original = sortableList.children('li').get();
+        var items = original.slice();
 
         items.sort(function (a, b) {
             return String($(a).data('tag-name')).localeCompare(String($(b).data('tag-name')), undefined, {sensitivity: 'base'});
         });
 
+        if (items.every(function (item, index) { return item === original[index]; })) {
+            return;
+        }
+
         sortableList.append(items);
         updateTagOrder();
+        previousItems = original;
+        sortButton.text(i18n.undoSort);
         announce(i18n.sortedAlpha);
     });
 
@@ -250,6 +268,9 @@ jQuery(document).ready(function ($) {
     // --- Persisting --------------------------------------------------------
 
     function updateTagOrder() {
+        // Any subsequent edit invalidates the snapshot, including tag removal.
+        previousItems = null;
+        sortButton.text(sortLabel);
         var orderedIds = [];
 
         sortableList.find('li').each(function () {

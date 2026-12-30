@@ -22,9 +22,18 @@ The Set Tag Order plugin enhances the WordPress tagging system by allowing users
 
 ## Usage
 
+In the Block Editor, open Tag Order and drag a tag by its handle. In the Classic Editor, drag a tag in the Tags box. Both editors also have arrow buttons for keyboard users.
+
+Choose Sort A–Z to alphabetize the tags. If the order changes, choose Undo Sort to restore the previous order before you move, add or remove a tag or leave the editor. Save the post to keep your changes.
+
 After installation, you can access the settings under Settings > Set Tag Order.
 
 ## Changelog
+
+### 1.3.0
+* Drag tags into position in the Block Editor.
+* Undo alphabetical sorting in both the Block Editor and Classic Editor.
+* Tested with WordPress 7.2 and the Ipsum theme.
 
 ### 1.2.1
 * Run the `settagord_ordered_tags` filter exactly once per render, and on posts that have no saved order. Callbacks previously never saw unordered posts, and ran twice on ordered ones.

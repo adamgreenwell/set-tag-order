@@ -119,3 +119,27 @@
 .settagord-panel__sort {
     margin-top: 4px;
 }
+
+.settagord-panel__handle {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    padding: 4px;
+    box-sizing: content-box;
+}
+
+.settagord-panel__item[data-dragging] {
+    opacity: 0.65;
+}
+
+.settagord-panel__item[data-dragging] .settagord-panel__handle {
+    cursor: grabbing;
+}
+
+.settagord-panel__item[data-drop="before"] {
+    box-shadow: 0 -3px var(--wp-admin-theme-color, #007cba);
+}
+
+.settagord-panel__item[data-drop="after"] {
+    box-shadow: 0 3px var(--wp-admin-theme-color, #007cba);
+}
