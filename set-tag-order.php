@@ -3,7 +3,7 @@
  * Plugin Name: Set Tag Order
  * Plugin URI: https://github.com/adamgreenwell/set-tag-order
  * Description: Allows setting custom order for post tags in the block editor
- * Version:     1.2.1
+ * Version:     1.3.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Author: Adam Greenwell
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.2.0
  */
 if ( ! defined( 'SETTAGORD_VERSION' ) ) {
-	define( 'SETTAGORD_VERSION', '1.2.1' );
+	define( 'SETTAGORD_VERSION', '1.3.0' );
 }
 
 /**
@@ -1378,6 +1378,8 @@ add_action('admin_enqueue_scripts', function($hook) {
 			'alreadyFirst' => __('Already first', 'set-tag-order'),
 			'alreadyLast'  => __('Already last', 'set-tag-order'),
 			'orderUpdated' => __('Tag order updated', 'set-tag-order'),
+			'undoSort'     => __('Undo Sort', 'set-tag-order'),
+			'sortUndone'   => __('Previous tag order restored', 'set-tag-order'),
 			'sortedAlpha'  => __('Tags sorted alphabetically', 'set-tag-order'),
 			/* translators: %s: tag name */
 			'tagAdded'     => __('%s added', 'set-tag-order'),

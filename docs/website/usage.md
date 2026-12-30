@@ -4,9 +4,9 @@ Set Tag Order adds the same ordering control to both WordPress editors. The orde
 
 ## Reordering Tags
 
-Tags can be reordered by dragging, or from the keyboard. Keyboard reordering was added in 1.2.0; before that, ordering was drag-only, which left no way to change the order without a mouse.
+In the Block Editor, drag the handle beside a tag and release it over another tag. Press Escape to cancel a drag. In the Classic Editor, drag the tag itself. You can also use the up and down arrow buttons in either editor.
 
-Both editors also have a **Sort A-Z** control, for when alphabetical is what you actually wanted.
+Choose **Sort A–Z** to alphabetize the list. If the order changes, **Undo Sort** restores the previous order. Use it before you move, add or remove a tag or leave the editor.
 
 Reordering, adding, and removing tags are announced to screen readers, and the reorder buttons carry accessible labels.
 

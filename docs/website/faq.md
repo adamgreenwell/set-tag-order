@@ -10,7 +10,7 @@ Yes. Keyboard reordering was added in 1.2.0. Reordering, adding, and removing ar
 
 ## Can I just sort tags alphabetically?
 
-Yes. Both editors have a **Sort A-Z** control.
+Yes. Choose **Sort A–Z** in either editor. If the order changes, the button becomes **Undo Sort**.
 
 ## Can I remove the separator between tags?
 

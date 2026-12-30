@@ -43,6 +43,9 @@
         const [tagOrder, setTagOrder] = useState([]);
         const [initialLoad, setInitialLoad] = useState(true);
 
+        const [previousOrder, setPreviousOrder] = useState(null);
+        const [drag, setDrag] = useState(null);
+
         // Get post type
         const postType = useSelect(select =>
             select('core/editor').getCurrentPostType()
@@ -135,6 +138,23 @@
             }
         }, [postTags, tags, initialLoad]);
 
+        // Never restore a snapshot from another post or a different set of tags.
+        const membership = (postTags || []).slice().sort().join(',');
+        useEffect(() => {
+            setPreviousOrder(null);
+            setDrag(null);
+        }, [membership]);
+
+        const dragging = !!drag;
+        useEffect(() => {
+            if (!dragging) return;
+            const cancel = event => {
+                if (event.key === 'Escape') setDrag(null);
+            };
+            document.addEventListener('keydown', cancel);
+            return () => document.removeEventListener('keydown', cancel);
+        }, [dragging]);
+
         if (!tags || !postTags) return null;
 
         /**
@@ -153,25 +173,21 @@
             return aIndex - bIndex;
         });
 
-        /**
-         * Moves a tag up or down in the order
-         *
-         * @param {number} tagId     The ID of the tag to move
-         * @param {string} direction Direction to move ('up' or 'down')
-         */
-        const moveTag = (tagId, direction) => {
+        const applyOrder = (order, undo = null) => {
+            setPreviousOrder(undo);
+            setTagOrder(order);
+            editPost({meta: {...meta, _settagord: order.join(',')}});
+        };
+
+        const moveTag = (tagId, newIndex) => {
             const currentIndex = tagOrder.indexOf(tagId);
-            if (currentIndex === -1) return;
+            if (currentIndex === -1 || currentIndex === newIndex) return;
 
-            const newOrder = [...tagOrder];
-            const newIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-
-            if (newIndex >= 0 && newIndex < newOrder.length) {
-                [newOrder[currentIndex], newOrder[newIndex]] =
-                    [newOrder[newIndex], newOrder[currentIndex]];
-
-                setTagOrder(newOrder);
-                editPost({meta: {...meta, _settagord: newOrder.join(',')}});
+            if (newIndex >= 0 && newIndex < tagOrder.length) {
+                const newOrder = [...tagOrder];
+                newOrder.splice(currentIndex, 1);
+                newOrder.splice(newIndex, 0, tagId);
+                applyOrder(newOrder);
 
                 // Reordering moves a row with no visible focus change, so
                 // without this a screen reader user gets no feedback.
@@ -188,19 +204,28 @@
             }
         };
 
-        /**
-         * Re-sort the tags alphabetically.
-         *
-         * An escape hatch for when an order has drifted and stepping every tag
-         * back into place one arrow press at a time would be tedious.
-         */
-        const sortAlphabetically = () => {
+        // Pointer capture keeps touch, pen and mouse drags on the handle.
+        // Only commit on release over a row in this list.
+        const dropIndex = event => {
+            const handle = event.currentTarget;
+            const hit = handle.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+            const row = hit?.closest('.settagord-panel__item');
+            if (!row || row.parentElement !== handle.closest('ul')) return -1;
+            return tagOrder.indexOf(Number(row.dataset.tagId));
+        };
+
+        const toggleSort = () => {
+            if (previousOrder) {
+                applyOrder(previousOrder);
+                speak(__('Previous tag order restored', 'set-tag-order'), 'polite');
+                return;
+            }
+
             const sorted = [...orderedTags]
                 .sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}))
                 .map(tag => tag.id);
-
-            setTagOrder(sorted);
-            editPost({meta: {...meta, _settagord: sorted.join(',')}});
+            if (sorted.length !== tagOrder.length || sorted.join(',') === tagOrder.join(',')) return;
+            applyOrder(sorted, tagOrder);
             speak(__('Tags sorted alphabetically', 'set-tag-order'), 'polite');
         };
 
@@ -213,19 +238,46 @@
                 orderedTags.map((tag, index) =>
                     h('li', {
                             key: tag.id,
-                            className: 'settagord-panel__item'
+                            'data-tag-id': tag.id,
+                            className: 'settagord-panel__item',
+                            'data-dragging': drag?.id === tag.id || undefined,
+                            'data-drop': drag && drag.target === index && drag.id !== tag.id
+                                ? (drag.target < tagOrder.indexOf(drag.id) ? 'before' : 'after')
+                                : undefined
                         },
+                        orderedTags.length > 1 && h('span', {
+                            className: 'settagord-panel__handle dashicons dashicons-move',
+                            'aria-hidden': true,
+                            title: __('Drag to reorder', 'set-tag-order'),
+                            onPointerDown: event => {
+                                if (!event.isPrimary || event.button !== 0 || drag) return;
+                                event.preventDefault();
+                                event.currentTarget.setPointerCapture(event.pointerId);
+                                setDrag({id: tag.id, pointer: event.pointerId, target: index});
+                            },
+                            onPointerMove: event => {
+                                if (drag?.pointer !== event.pointerId) return;
+                                const target = dropIndex(event);
+                                if (target !== drag.target) setDrag({...drag, target});
+                            },
+                            onPointerUp: event => {
+                                if (drag?.pointer !== event.pointerId) return;
+                                setDrag(null);
+                                moveTag(tag.id, dropIndex(event));
+                            },
+                            onLostPointerCapture: () => setDrag(null)
+                        }),
                         h('span', {className: 'settagord-panel__name'}, tag.name),
                         h('div', {className: 'settagord-panel__actions'},
                             index > 0 && h(Button, {
                                 size: 'small',
-                                onClick: () => moveTag(tag.id, 'up'),
+                                onClick: () => moveTag(tag.id, index - 1),
                                 icon: 'arrow-up-alt2',
                                 label: sprintf(__('Move %s up', 'set-tag-order'), tag.name)
                             }),
                             index < orderedTags.length - 1 && h(Button, {
                                 size: 'small',
-                                onClick: () => moveTag(tag.id, 'down'),
+                                onClick: () => moveTag(tag.id, index + 1),
                                 icon: 'arrow-down-alt2',
                                 label: sprintf(__('Move %s down', 'set-tag-order'), tag.name)
                             })
@@ -236,8 +288,8 @@
             orderedTags.length > 1 && h(Button, {
                 variant: 'link',
                 className: 'settagord-panel__sort',
-                onClick: sortAlphabetically
-            }, __('Sort A–Z', 'set-tag-order'))
+                onClick: toggleSort
+            }, previousOrder ? __('Undo Sort', 'set-tag-order') : __('Sort A–Z', 'set-tag-order'))
         );
     };
 
@@ -370,7 +422,7 @@
             return h(PluginDocumentSettingPanel, {
                 name: 'tag-order-panel',
                 title: __('Tag Order', 'set-tag-order')
-            }, h(TagOrderPanel));
+            }, h(TagOrderPanel, {key: useSelect(select => select('core/editor').getCurrentPostId())}));
         }
     });
 

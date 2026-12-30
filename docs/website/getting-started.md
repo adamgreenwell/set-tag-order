@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- WordPress 6.3 or newer. Tested up to WordPress 7.1.
+- WordPress 6.3 or newer. Tested up to WordPress 7.2.
 - PHP 7.4 or newer.
 
 ## Installation
